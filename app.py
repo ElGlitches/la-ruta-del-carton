@@ -501,8 +501,12 @@ with detalle:
     )
 
     st.subheader("Auditoría de limpieza por año cargado")
+    tabla_auditoria = pd.DataFrame(resumenes)
+    tabla_auditoria["tiene_flujo"] = tabla_auditoria["tiene_flujo"].map(
+        {True: "Sí", False: "No"}
+    )
     st.dataframe(
-        pd.DataFrame(resumenes).rename(
+        tabla_auditoria.rename(
             columns={
                 "anio": "Año",
                 "descargados": "Descargados API",
@@ -510,7 +514,7 @@ with detalle:
                 "validos": "Válidos (>0 t)",
                 "descartados": "Descartados (<=0 o nulo)",
                 "atipicos": "Atípicos (>100k t)",
-                "tiene_flujo": "Trae entrada_salida",
+                "tiene_flujo": "Distingue entrada/salida",
             }
         ),
         hide_index=True,
