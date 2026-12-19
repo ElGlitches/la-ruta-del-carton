@@ -12,21 +12,21 @@ El proyecto usa solo las librerías definidas en la pauta:
 * `json` para leer las respuestas, armar filtros de consulta y guardar un respaldo local si el portal no responde.
 * `pandas` para limpiar los datos, unificar columnas y regiones entre años y calcular estadísticos descriptivos.
 * `matplotlib` para los gráficos de barras horizontales y la comparación anual.
-* `streamlit` para la interfaz web con filtros laterales, indicadores, cinco pestañas y descarga en CSV.
+* `streamlit` para la interfaz web con filtros laterales, indicadores, seis pestañas y descarga en CSV.
 * `pytest` solo para las pruebas automáticas de verificación.
 
 ## Estructura de la carpeta
 
 ```text
 solemne2_ruta_del_carton/
-├── app.py                      # Interfaz en Streamlit (filtros, indicadores y 5 vistas)
+├── app.py                      # Interfaz en Streamlit (filtros, indicadores y 6 vistas)
 ├── api.py                      # Consultas GET paginadas a datos.gob.cl y respaldo JSON
 ├── analisis.py                 # Limpieza, normalización de regiones y cálculos con pandas
 ├── probar_api.py               # Prueba de conexión de los 9 años y actualización del respaldo
 ├── data/
 │   └── respaldo_envases.json   # Copia local en JSON por si datos.gob.cl está caído
 ├── tests/
-│   └── test_proyecto.py        # 18 pruebas automáticas con pytest
+│   └── test_proyecto.py        # 20 pruebas automáticas con pytest
 ├── .streamlit/config.toml      # Tema visual claro
 ├── requirements.txt            # Dependencias (requiere Streamlit >= 1.50)
 └── pytest.ini                  # Configuración de pytest

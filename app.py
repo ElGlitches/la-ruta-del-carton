@@ -343,8 +343,15 @@ with c4:
     st.caption(f"{numero(cobertura_carton, 1)}% con gestión informada")
 
 # ---------- Vistas interactivas ----------
-por_material, por_region, por_destino, por_anio, detalle = st.tabs(
-    ["Materiales y estadísticos", "Regiones", "Tratamiento", "Evolución anual", "Datos y API"]
+por_material, por_region, por_destino, por_anio, conclusiones, detalle = st.tabs(
+    [
+        "Materiales y estadísticos",
+        "Regiones",
+        "Tratamiento",
+        "Evolución anual",
+        "Conclusiones y glosario",
+        "Datos y API",
+    ]
 )
 
 with por_material:
@@ -442,6 +449,25 @@ with por_anio:
             maximo=100,
         )
 
+with conclusiones:
+    st.subheader("Hallazgos de la selección actual")
+    st.write(
+        "Estas conclusiones se recalculan automáticamente según los años, regiones, "
+        "materiales y opciones de limpieza que elijas en el panel lateral."
+    )
+    for punto in analisis.generar_hallazgos(seleccion):
+        st.markdown(f"- {punto}")
+
+    st.divider()
+    st.subheader("Conceptos clave para leer los datos")
+    st.markdown(
+        "- **Valorización:** el residuo se recicla, reutiliza o aprovecha en otro proceso (por ejemplo reciclaje o co-procesamiento).\n"
+        "- **Eliminación:** el residuo se envía a disposición final, como relleno sanitario o depósito de seguridad.\n"
+        "- **Tasa de valorización:** porcentaje de toneladas valorizadas respecto de las toneladas que sí informan tipo de gestión.\n"
+        "- **Región de destino:** región donde se ubica la planta o destinatario que recibe el residuo (no necesariamente donde se generó).\n"
+        "- **Flujo (entrada y salida):** a partir de 2018 SINADER incluye la columna `entrada_salida`; el filtro lateral permite dejar fuera las salidas (`Salida 2`)."
+    )
+
 with detalle:
     st.subheader("Explorador de registros filtrados")
     vista = seleccion.rename(
@@ -503,6 +529,7 @@ with detalle:
 descartadas_total = sum(r["descartados"] for r in resumenes)
 st.divider()
 st.caption(
+    "Taller de Programación II, Universidad San Sebastián (Solemne II). "
     "Fuente: Subsecretaría del Medio Ambiente (SINADER, destinatarios finales de residuos no peligrosos), "
     "consultado por API REST en datos.gob.cl. La tasa de valorización considera solo registros con gestión "
     f"informada. Registros omitidos por cantidad nula o cero en los años cargados: {numero(descartadas_total)}."

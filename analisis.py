@@ -362,3 +362,74 @@ def estadisticas_descriptivas(tabla, columna="material"):
     filas.sort(key=lambda item: item["Total (t)"], reverse=True)
     filas.append(_resumen_serie("Total general", tabla["toneladas"]))
     return pd.DataFrame(filas, columns=columnas_salida)
+
+
+def _fmt_cl(valor, decimales=0):
+    """Formatea un número con separador de miles '.' y decimal ','."""
+    texto = f"{valor:,.{decimales}f}"
+    return texto.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def generar_hallazgos(tabla):
+    """Genera conclusiones breves basadas en los datos filtrados actuales."""
+    if tabla.empty:
+        return []
+
+    hallazgos = []
+    total_ton = float(tabla["toneladas"].sum())
+    por_mat = toneladas_por(tabla, "material")
+    mat_lider = str(por_mat.index[0])
+    ton_lider = float(por_mat.iloc[0])
+    pct_lider = 100.0 * ton_lider / total_ton if total_ton > 0 else 0.0
+
+    hallazgos.append(
+        f"El material con mayor volumen declarado es {mat_lider}, con "
+        f"{_fmt_cl(ton_lider)} t ({_fmt_cl(pct_lider, 1)}% del total filtrado)."
+    )
+
+    carton = tabla[tabla["material"] == "Papel y cartón"]
+    tasa_tot = tasa_valorizacion(tabla)
+    cobertura = cobertura_gestion(tabla)
+    if not carton.empty:
+        tasa_car = tasa_valorizacion(carton)
+        if tasa_car is not None and tasa_tot is not None:
+            hallazgos.append(
+                f"Entre los registros con gestión informada ({_fmt_cl(cobertura, 1)}% de las toneladas), "
+                f"Papel y cartón alcanza una tasa de valorización de {_fmt_cl(tasa_car, 1)}%, "
+                f"frente a {_fmt_cl(tasa_tot, 1)}% en el total de envases."
+            )
+    elif tasa_tot is not None:
+        hallazgos.append(
+            f"La tasa de valorización de la selección es de {_fmt_cl(tasa_tot, 1)}%, "
+            f"calculada sobre {_fmt_cl(cobertura, 1)}% de las toneladas con gestión informada."
+        )
+
+    if cobertura < 80.0:
+        hallazgos.append(
+            f"Un {_fmt_cl(100.0 - cobertura, 1)}% de las toneladas filtradas no declara tipo de gestión "
+            "(aparece como 'Sin información'), por lo que la tasa de valorización debe leerse con esa cautela."
+        )
+
+    por_reg = toneladas_por(tabla, "region")
+    if not por_reg.empty:
+        reg_lider = str(por_reg.index[0])
+        ton_reg = float(por_reg.iloc[0])
+        pct_reg = 100.0 * ton_reg / total_ton if total_ton > 0 else 0.0
+        hallazgos.append(
+            f"La región de destino que concentra más residuos es {reg_lider}, con "
+            f"{_fmt_cl(ton_reg)} t ({_fmt_cl(pct_reg, 1)}% del total)."
+        )
+
+    atipicos = tabla[tabla["es_atipico"]]
+    if not atipicos.empty:
+        ton_atip = float(atipicos["toneladas"].sum())
+        pct_atip = 100.0 * ton_atip / total_ton if total_ton > 0 else 0.0
+        mediana = float(tabla["toneladas"].median())
+        promedio = float(tabla["toneladas"].mean())
+        hallazgos.append(
+            f"Existen {len(atipicos)} declaraciones sobre 100.000 t que suman {_fmt_cl(ton_atip)} t "
+            f"({_fmt_cl(pct_atip, 1)}% del volumen). Esto explica por qué el promedio por registro "
+            f"({_fmt_cl(promedio, 1)} t) es mucho más alto que la mediana ({_fmt_cl(mediana, 1)} t)."
+        )
+
+    return hallazgos

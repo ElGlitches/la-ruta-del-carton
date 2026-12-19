@@ -179,6 +179,33 @@ def test_estadisticas_descriptivas_calculo_exacto():
     assert stats.iloc[-1]["Categoría"] == "Total general"
 
 
+def test_generar_hallazgos_incluye_atipicos_y_cobertura():
+    tabla = pd.DataFrame(
+        [
+            {
+                "material": "Papel y cartón",
+                "region": "Metropolitana de Santiago",
+                "gestion": "Valorización",
+                "toneladas": 200000.0,
+                "es_atipico": True,
+            },
+            {
+                "material": "Plástico",
+                "region": "Valparaíso",
+                "gestion": "Sin información",
+                "toneladas": 100000.0,
+                "es_atipico": False,
+            },
+        ]
+    )
+    hallazgos = analisis.generar_hallazgos(tabla)
+    texto = " ".join(hallazgos)
+    assert "Papel y cartón" in texto
+    assert "Metropolitana de Santiago" in texto
+    assert "100.000 t" in texto
+    assert "Sin información" in texto
+
+
 # ---------- Pruebas del cliente API y respaldo JSON ----------
 def test_descargar_recurso_pagina_correctamente(monkeypatch):
     llamadas = []
