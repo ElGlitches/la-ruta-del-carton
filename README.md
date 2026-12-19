@@ -2,6 +2,8 @@
 
 Aplicación web hecha en Python y Streamlit que consulta la API REST pública de datos.gob.cl (Subsecretaría del Medio Ambiente, SINADER) para revisar qué ocurre en Chile con los residuos de envases de papel y cartón frente a otros materiales entre 2014 y 2022.
 
+Aplicación publicada en línea: https://la-ruta-del-carton-j7fglpcvswgxvtj8sfi6fq.streamlit.app
+
 ## Librerías usadas
 
 El proyecto usa solo las librerías definidas en la pauta:

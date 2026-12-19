@@ -6,6 +6,7 @@ cartón, y cómo se comparan con los demás materiales de envase (2014-2022)?
 Para ejecutar:  streamlit run app.py
 """
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 import pandas as pd
 import streamlit as st
 
@@ -181,6 +182,7 @@ def grafico_evolucion(tabla):
 
     eje.set_xticks(list(posiciones))
     eje.set_xticklabels([str(a) for a in anios_ord], fontsize=9, color=TINTA)
+    eje.yaxis.set_major_formatter(FuncFormatter(lambda x, _: numero(x)))
     eje.set_ylabel("Toneladas declaradas", fontsize=9, color=TENUE)
     eje.set_title(
         "Evolución anual: total de envases vs Papel y cartón (toneladas)",
@@ -304,12 +306,13 @@ if seleccion.empty:
     st.info("No hay registros con esa combinación de filtros. Prueba ampliar la selección.")
     st.stop()
 
-# Aviso transparente si hay valores atípicos visibles en la selección actual
+# Contenedor fijo para no desplazar pestañas al activar o desactivar el aviso
+aviso_atipicos = st.empty()
 n_atipicos_activos = int(seleccion["es_atipico"].sum())
 if n_atipicos_activos > 0 and not excluir_atipicos:
     ton_atipicos = seleccion.loc[seleccion["es_atipico"], "toneladas"].sum()
     pct_atipicos = 100.0 * ton_atipicos / seleccion["toneladas"].sum()
-    st.info(
+    aviso_atipicos.info(
         f"La selección incluye {n_atipicos_activos} declaraciones sobre 100.000 t "
         f"que suman {numero(ton_atipicos)} t ({numero(pct_atipicos, 1)}% del total). "
         "Puedes activar 'Excluir declaraciones extremas' en el panel lateral para ver el resto sin esa distorsión."
@@ -326,25 +329,18 @@ cobertura_total = analisis.cobertura_gestion(seleccion)
 cobertura_carton = analisis.cobertura_gestion(carton)
 
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("Residuos de envases (t)", numero(total_ton))
-c2.metric(
-    "Papel y cartón (t)",
-    numero(carton_ton),
-    delta=f"{numero(pct_carton, 1)}% del total",
-    delta_color="off",
-)
-c3.metric(
-    "Valorización total",
-    porcentaje(tasa_total),
-    delta=f"{numero(cobertura_total, 1)}% con gestión informada",
-    delta_color="off",
-)
-c4.metric(
-    "Valorización del cartón",
-    porcentaje(tasa_carton),
-    delta=f"{numero(cobertura_carton, 1)}% con gestión informada",
-    delta_color="off",
-)
+with c1:
+    st.metric("Residuos de envases (t)", numero(total_ton))
+    st.caption(f"{numero(len(seleccion))} registros filtrados")
+with c2:
+    st.metric("Papel y cartón (t)", numero(carton_ton))
+    st.caption(f"{numero(pct_carton, 1)}% del total de envases")
+with c3:
+    st.metric("Valorización total", porcentaje(tasa_total))
+    st.caption(f"{numero(cobertura_total, 1)}% con gestión informada")
+with c4:
+    st.metric("Valorización del cartón", porcentaje(tasa_carton))
+    st.caption(f"{numero(cobertura_carton, 1)}% con gestión informada")
 
 # ---------- Vistas interactivas ----------
 por_material, por_region, por_destino, por_anio, detalle = st.tabs(
