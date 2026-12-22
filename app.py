@@ -533,6 +533,7 @@ with detalle:
 descartadas_total = sum(r["descartados"] for r in resumenes)
 st.divider()
 st.caption(
+    "Grupo 2: Iván Durán Luengo, Gonzalo Honores Morales y Franco Carrasco Merino. "
     "Taller de Programación II, Universidad San Sebastián (Solemne II). "
     "Fuente: Subsecretaría del Medio Ambiente (SINADER, destinatarios finales de residuos no peligrosos), "
     "consultado por API REST en datos.gob.cl. La tasa de valorización considera solo registros con gestión "
